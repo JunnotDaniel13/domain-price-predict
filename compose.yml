@@ -27,3 +27,7 @@ services:
       # Force Wildcard Certificate Usage
       - "traefik.http.routers.pricepredictor.tls.domains[0].main=${DOMAIN}"
       - "traefik.http.routers.pricepredictor.tls.domains[0].sans=*.${DOMAIN}"
+
+networks:
+  proxy:
+    external: true
