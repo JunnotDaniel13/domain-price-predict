@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  price-predictor:
+    image: r8.im/humbleworth/price-predict-v1@sha256:a925db842c707850e4ca7b7e86b217692b0353a9ca05eb028802c4a85db93843
+    container_name: price_predictor
+    restart: always
+    networks:
+      - proxy
+    # Remove direct ports to secure the container
+    ports:
+      - "5000:5000"
+    labels:
+      - "traefik.enable=true"
+      
+      # Routing: Change 'predict' to whatever subdomain you want
+      - "traefik.http.routers.pricepredictor.rule=Host(`predict.${DOMAIN}`)"
+      
+      # Tell Traefik the container uses port 5000 internally
+      - "traefik.http.services.pricepredictor.loadbalancer.server.port=5000"
+      
+      # Security & SSL
+      - "traefik.http.routers.pricepredictor.entrypoints=websecure"
+      - "traefik.http.routers.pricepredictor.tls.certresolver=myresolver"
+      - "traefik.http.routers.pricepredictor.middlewares=sec-chain@file"
+      
+      # Force Wildcard Certificate Usage
+      - "traefik.http.routers.pricepredictor.tls.domains[0].main=${DOMAIN}"
+      - "traefik.http.routers.pricepredictor.tls.domains[0].sans=*.${DOMAIN}"
